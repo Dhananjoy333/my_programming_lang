@@ -35,7 +35,7 @@ function lexer(input) {
             continue;
         }
 
-        if(/[\+\-\*\/=]/.test(char)){
+        if(/[+\-*\/=]/.test(char)){
             tokens.push({type: 'operator', value: char})
             cursor++
         }
@@ -43,14 +43,48 @@ function lexer(input) {
     return tokens
 }
 
+function parser(tokens) {
+    const ast = {
+        type: 'Program',
+        body : []
+    };
+    while (tokens.length > 0) {
+        let token = tokens.shift()
+
+        if(token.type === 'keyword' && token.value === 'here'){
+            let declaration = {
+                type: 'Declaration',
+                name: tokens.shift().value,
+                value: null
+            }
+            //check for assignment
+            if(tokens[0].type === 'operator' && tokens[0].value === '='){
+                tokens.shift()
+
+                let expression = ''
+                while(tokens.length > 0 && tokens[0].type !== 'keyword'){
+                    expression += tokens.shift().value
+                }
+                declaration.value = expression.trim()
+            }
+            ast.body.push(declaration)
+        }
+
+        if(token.type === 'keyword' && token.value === 'show'){
+            ast.body.push({type: 'Print', value: tokens.shift().value})
+        }
+    }
+    return ast
+}
+
 function compiler(input) {
     const tokens = lexer(input)
     const ast = parser(tokens)
-    console.log(tokens)
+    console.log(ast)
 }
 let code = `
 here x = 5
-here y = 5
+here y = 9
 here z = x + y
 show z`
 
